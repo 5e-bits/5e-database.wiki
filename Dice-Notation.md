@@ -17,4 +17,75 @@ To this basic notation, an additive modifier can be appended, yielding expressio
 
 ## Parsing Dice notation
 
-To be written.
+The dice notation used in the System Reference Document 5.1 is very basic and doesn't go beyond the addition and subtraction, except for a very few cases such as critical hits which fortunately aren't referenced in the data themselves.
+
+So here's an example [ANTLR grammar](https://github.com/antlr/antlr4/) that you can use to parse all the dice notations you can find in the data. If you find a notation in the data and this grammar doesn't parse it, please [file an issue](https://github.com/bagelbits/5e-database/issues/new).
+
+```
+grammar DiceNotation;
+
+expression
+  : dice
+  | number
+  | modifier
+  | operation
+  ;
+
+operation
+  : operand (OPERATOR operand)*
+  ;
+
+operand
+  : dice
+  | number
+  | modifier
+  | '(' expression ')'
+  ;
+
+dice
+  : quantity=COUNTABLE? ('d' | 'D') sides=COUNTABLE
+  ;
+
+number
+  : COUNTABLE
+  | '0'
+  ;
+
+modifier
+  : SPECIFIC_MOD
+  | UNDEFINED_MOD
+  ;
+
+SPECIFIC_MOD
+  : 'STR'
+  | 'DEX'
+  | 'CON'
+  | 'INT'
+  | 'WIS'
+  | 'CHA'
+  ;
+
+UNDEFINED_MOD
+  : 'MOD'
+  ;
+
+COUNTABLE
+  : NON_ZERO_DIGIT DIGIT*
+  ;
+
+OPERATOR
+  : [+-]
+  ;
+
+fragment NON_ZERO_DIGIT
+  : [1-9]
+  ;
+
+fragment DIGIT
+  : [0-9]
+  ;
+
+WS
+  : [\t\r\n ]+ -> skip
+  ;
+```
